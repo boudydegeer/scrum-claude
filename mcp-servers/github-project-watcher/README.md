@@ -35,12 +35,32 @@ The server is configured through environment variables:
 
 Add to your Claude Code MCP configuration (`~/.claude/mcp_settings.json`):
 
+### Option A: With npx (recommended)
+
+```json
+{
+  "mcpServers": {
+    "github-project-watcher": {
+      "command": "npx",
+      "args": ["github-project-watcher-mcp"],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}",
+        "PROJECT_NUMBER": "1",
+        "PROJECT_OWNER": "@me"
+      }
+    }
+  }
+}
+```
+
+### Option B: From source (development)
+
 ```json
 {
   "mcpServers": {
     "github-project-watcher": {
       "command": "node",
-      "args": ["/path/to/scrum-claude/mcp-servers/github-project-watcher/dist/index.js"],
+      "args": ["./path/to/scrum-claude/mcp-servers/github-project-watcher/dist/index.js"],
       "env": {
         "GITHUB_TOKEN": "ghp_your_token_here",
         "PROJECT_NUMBER": "1",
