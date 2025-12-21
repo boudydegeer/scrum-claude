@@ -15,9 +15,10 @@ Check that configuration exists:
 ## Load Configuration
 
 ```bash
-CONFIG=$(cat .scrum-claude.json)
-PROJECT_NUM=$(echo "$CONFIG" | jq -r '.github.project.number')
-OWNER=$(echo "$CONFIG" | jq -r '.github.project.owner')
+source "$CLAUDE_PLUGIN_ROOT/scripts/config.sh"
+PROJECT_NUM=$(get_project_number)
+OWNER=$(get_project_owner)
+LIMIT=$(get_item_limit)
 ```
 
 ## Fetch Unrefined Items
@@ -25,7 +26,7 @@ OWNER=$(echo "$CONFIG" | jq -r '.github.project.owner')
 Get items that are NOT marked as refined:
 
 ```bash
-gh project item-list $PROJECT_NUM --owner "$OWNER" --format json --limit 50
+gh project item-list $PROJECT_NUM --owner "$OWNER" --format json --limit $LIMIT
 ```
 
 Filter for items in Backlog or Todo that lack refinement indicators.

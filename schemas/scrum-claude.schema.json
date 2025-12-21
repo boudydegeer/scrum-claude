@@ -9,7 +9,7 @@
     "version": {
       "type": "string",
       "description": "Configuration version",
-      "const": "1.0"
+      "const": "2.0"
     },
     "github": {
       "type": "object",
@@ -192,6 +192,187 @@
         "templatePath": {
           "type": "string",
           "description": "Custom template path for specs (optional)"
+        }
+      }
+    },
+    "estimation": {
+      "type": "object",
+      "description": "Planning poker and estimation configuration",
+      "properties": {
+        "scale": {
+          "type": "string",
+          "enum": ["fibonacci", "tshirt", "custom"],
+          "default": "fibonacci",
+          "description": "Estimation scale to use for story points"
+        },
+        "varianceThreshold": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2,
+          "description": "Points difference that triggers discussion during estimation"
+        },
+        "values": {
+          "type": "object",
+          "description": "Mapping of estimation values to time/effort descriptions",
+          "default": {
+            "1": "< 1 hour",
+            "2": "1-2 hours",
+            "3": "Half day",
+            "5": "1 day",
+            "8": "2-3 days",
+            "13": "1 week",
+            "21": "Epic (break down)"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "qualityGates": {
+      "type": "object",
+      "description": "Quality gate thresholds and checks for code review and CI/CD",
+      "properties": {
+        "minCoverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 80,
+          "description": "Minimum code coverage percentage required"
+        },
+        "maxComplexity": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 10,
+          "description": "Maximum cyclomatic complexity allowed per function"
+        },
+        "requiredChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["tests", "lint", "types", "security"],
+          "description": "List of required CI checks that must pass"
+        },
+        "autoFix": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically fix linting and formatting issues when possible"
+        },
+        "securityThreshold": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"],
+          "default": "high",
+          "description": "Minimum security vulnerability severity that blocks merge"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "description": "Sprint execution and task processing configuration",
+      "properties": {
+        "itemFetchLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 100,
+          "description": "Maximum number of items to fetch from GitHub Projects per request"
+        },
+        "maxRetries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 3,
+          "description": "Maximum number of retries for failed operations"
+        },
+        "testTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 300,
+          "description": "Timeout in seconds for test suite execution"
+        }
+      }
+    },
+    "blockers": {
+      "type": "object",
+      "description": "Blocker detection and escalation configuration",
+      "properties": {
+        "autoEscalateAfterHours": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 4,
+          "description": "Hours after which unresolved blockers are automatically escalated"
+        },
+        "checkIntervalMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 30,
+          "description": "Interval in minutes between blocker status checks"
+        },
+        "impactThresholdPoints": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Story points threshold above which a blocked item is high priority"
+        }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "description": "Approval workflow timeouts and configuration",
+      "properties": {
+        "timeouts": {
+          "type": "object",
+          "description": "Timeout durations for different approval types",
+          "properties": {
+            "design": {
+              "type": "string",
+              "default": "24h",
+              "description": "Timeout for design review approvals"
+            },
+            "merge": {
+              "type": "string",
+              "default": "4h",
+              "description": "Timeout for merge/PR approvals"
+            },
+            "security": {
+              "type": "string",
+              "default": "1h",
+              "description": "Timeout for security review approvals"
+            },
+            "deploy": {
+              "type": "string",
+              "default": "30m",
+              "description": "Timeout for deployment approvals"
+            }
+          }
+        }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "description": "MCP (Model Context Protocol) server configuration",
+      "properties": {
+        "pollIntervalSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 30,
+          "description": "Interval in seconds between polling for project updates"
+        },
+        "eventRetentionCount": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000,
+          "default": 100,
+          "description": "Number of events to retain in memory for history"
+        },
+        "velocityHistorySize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10,
+          "description": "Number of sprints to use for velocity calculations"
         }
       }
     }

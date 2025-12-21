@@ -58,11 +58,11 @@ Show the Status field options and ask user to map them:
 
 ## Step 6: Generate Configuration
 
-Create `.scrum-claude.json` in the project root:
+Create `.scrum-claude.json` in the project root with v2.0 configuration:
 
 ```json
 {
-  "version": "1.0",
+  "version": "2.0",
   "github": {
     "project": {
       "number": <selected-number>,
@@ -86,9 +86,62 @@ Create `.scrum-claude.json` in the project root:
   "sprint": {
     "durationDays": 14,
     "currentNumber": 1
+  },
+  "estimation": {
+    "scale": "fibonacci",
+    "varianceThreshold": 2,
+    "values": {
+      "1": "< 1 hour",
+      "2": "1-2 hours",
+      "3": "2-4 hours",
+      "5": "4-8 hours (half day)",
+      "8": "1-2 days",
+      "13": "2-3 days",
+      "21": "1 week"
+    }
+  },
+  "qualityGates": {
+    "minCoverage": 80,
+    "maxComplexity": 10,
+    "requiredChecks": ["tests", "lint", "types", "security"],
+    "autoFix": true,
+    "securityThreshold": "high"
+  },
+  "execution": {
+    "itemFetchLimit": 100,
+    "maxRetries": 3,
+    "testTimeoutSeconds": 300
+  },
+  "blockers": {
+    "autoEscalateAfterHours": 4,
+    "checkIntervalMinutes": 30,
+    "impactThresholdPoints": 5
+  },
+  "approvals": {
+    "timeouts": {
+      "design": "24h",
+      "merge": "4h",
+      "security": "1h",
+      "deploy": "30m"
+    }
+  },
+  "mcp": {
+    "pollIntervalSeconds": 30,
+    "eventRetentionCount": 100,
+    "velocityHistorySize": 10
+  },
+  "retrospective": {
+    "docsPath": "docs/retrospectives"
+  },
+  "specWriter": {
+    "enabled": true,
+    "requireApproval": true,
+    "analyzeCodebase": true
   }
 }
 ```
+
+**Note:** The wizard guides you through GitHub project configuration interactively (Steps 1-5). The additional configuration sections (estimation, qualityGates, execution, blockers, approvals, mcp, retrospective, specWriter) use sensible defaults and can be customized later by editing `.scrum-claude.json` directly.
 
 ## Step 7: Verify Setup
 

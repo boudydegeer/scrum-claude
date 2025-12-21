@@ -33,4 +33,4 @@ Ask user: "Mark these events as processed?"
 - If no: Events remain pending for next status check
 
 ## Quick Sync
-For a quick sync without interaction, the MCP server polls automatically every 30 seconds (configurable).
+For a quick sync without interaction, the MCP server polls automatically based on `mcp.pollIntervalSeconds` (default: 30 seconds).

@@ -9,8 +9,8 @@ argument-hint: [sprint-number]
 ## Data Collection
 
 ### Metrics
-!`git log --since='2 weeks ago' --oneline --all | wc -l` commits
-!`git log --since='2 weeks ago' --author="$(git config user.name)" --oneline | wc -l` my commits
+!`source "$CLAUDE_PLUGIN_ROOT/scripts/config.sh"; DAYS=$(get_sprint_duration); git log --since="$DAYS days ago" --oneline --all | wc -l` commits
+!`source "$CLAUDE_PLUGIN_ROOT/scripts/config.sh"; DAYS=$(get_sprint_duration); git log --since="$DAYS days ago" --author="$(git config user.name)" --oneline | wc -l` my commits
 
 ### What Went Well :tada:
 - Analyze positive outcomes

@@ -153,27 +153,27 @@ See `mcp-servers/github-project-watcher/README.md` for details.
 
 ## Configuration
 
-Settings in `.scrum-claude.json`:
+Scrum-Claude is configured via a `.scrum-claude.json` file in your project root. Run `/agile:setup` to generate this file interactively.
+
+**Minimal configuration (v2.0):**
 
 ```json
 {
+  "version": "2.0",
   "github": {
     "project": { "number": 1, "owner": "@me" }
-  },
-  "sprint": {
-    "durationDays": 14
-  },
-  "qualityGates": {
-    "minCoverage": 80,
-    "requiredChecks": ["tests", "lint", "security"]
-  },
-  "checkpoints": {
-    "designApproval": true,
-    "securityChanges": true,
-    "productionDeploy": true
   }
 }
 ```
+
+**Key configurable aspects:**
+
+- **Sprint settings** - Duration, naming conventions, velocity tracking
+- **Estimation scales** - Fibonacci, T-shirt sizes, or custom scales
+- **Quality gates** - Coverage thresholds, required checks, security scans
+- **MCP polling intervals** - GitHub sync frequency and real-time updates
+
+For complete configuration options, see [docs/CONFIG.md](docs/CONFIG.md).
 
 ## Documentation
 

@@ -64,7 +64,7 @@ Suggested version: X.Y+1.0
 Unit tests:      ✅ 145/145 passed
 Integration:     ✅ 23/23 passed
 E2E:             ✅ 12/12 passed
-Coverage:        ✅ 87% (threshold: 80%)
+Coverage:        ✅ 87% (threshold: configured in qualityGates.minCoverage)
 
 All tests passed.
 ```

@@ -11,26 +11,31 @@ import { StateManager } from './state.js';
 import { Poller } from './poller.js';
 import { createTools, ToolDefinition } from './tools.js';
 import { WatcherConfig } from './types.js';
+import { loadConfig } from './config.js';
 
-// Load configuration from environment
-function loadConfig(): WatcherConfig {
+// Load configuration from file and environment
+function loadWatcherConfig(): WatcherConfig {
+  // GITHUB_TOKEN must come from environment for security
   const githubToken = process.env.GITHUB_TOKEN;
   if (!githubToken) {
     throw new Error('GITHUB_TOKEN environment variable is required');
   }
 
+  // Load other config from file
+  const config = loadConfig();
+
   return {
     githubToken,
-    projectNumber: parseInt(process.env.PROJECT_NUMBER || '1', 10),
-    owner: process.env.PROJECT_OWNER || '@me',
-    ownerType: (process.env.PROJECT_OWNER_TYPE as 'user' | 'organization') || 'user',
-    pollIntervalSeconds: parseInt(process.env.POLL_INTERVAL_SECONDS || '30', 10),
+    projectNumber: config.github.project.number,
+    owner: config.github.project.owner,
+    ownerType: config.github.project.ownerType,
+    pollIntervalSeconds: config.mcp.pollIntervalSeconds,
     stateFilePath: process.env.STATE_FILE_PATH || '.scrum-claude-mcp-state.json',
   };
 }
 
 async function main() {
-  const config = loadConfig();
+  const config = loadWatcherConfig();
   const state = new StateManager(config.stateFilePath);
   const poller = new Poller(config, state);
   const tools = createTools(state, poller);

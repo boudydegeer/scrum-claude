@@ -5,7 +5,7 @@ import { Poller } from './poller';
 export interface ToolDefinition {
   name: string;
   description: string;
-  inputSchema: z.ZodType<any>;
+  inputSchema: z.ZodObject<any>;
   handler: (input: any) => Promise<any>;
 }
 

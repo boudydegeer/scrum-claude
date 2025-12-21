@@ -14,12 +14,13 @@ Check configuration:
 
 ### GitHub Project Status
 ```bash
-CONFIG=$(cat .scrum-claude.json)
-PROJECT_NUM=$(echo "$CONFIG" | jq -r '.github.project.number')
-OWNER=$(echo "$CONFIG" | jq -r '.github.project.owner')
+source "$CLAUDE_PLUGIN_ROOT/scripts/config.sh"
+PROJECT_NUM=$(get_project_number)
+OWNER=$(get_project_owner)
+LIMIT=$(get_item_limit)
 
 # Get all project items
-gh project item-list $PROJECT_NUM --owner "$OWNER" --format json --limit 100
+gh project item-list $PROJECT_NUM --owner "$OWNER" --format json --limit $LIMIT
 ```
 
 ### Git Activity
