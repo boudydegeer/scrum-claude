@@ -1,9 +1,10 @@
 {
   "name": "agile",
-  "displayName": "Agile Team Simulation",
   "version": "1.0.0",
   "description": "Transform Claude Code into a complete Agile development team with Product Owner, Tech Lead, QA, DevOps, Security, and Code Reviewer agents.",
-  "author": "Boudy de Geer",
+  "author": {
+    "name": "Boudy de Geer"
+  },
   "license": "MIT",
   "keywords": ["agile", "scrum", "team", "sprint", "code-review", "tdd", "devops"]
 }
