@@ -119,6 +119,35 @@
           "description": "Current sprint number"
         }
       }
+    },
+    "retrospective": {
+      "type": "object",
+      "description": "Optional configuration for retrospective documentation and GitHub board sync",
+      "properties": {
+        "boardId": {
+          "type": "string",
+          "description": "GitHub Project board ID for retrospectives (e.g., PVT_xxxx). If empty, only MD files are generated."
+        },
+        "docsPath": {
+          "type": "string",
+          "default": "docs/retrospectives",
+          "description": "Path where retrospective MD files are saved"
+        },
+        "fields": {
+          "type": "object",
+          "description": "Mapping of field names in the GitHub Project board",
+          "properties": {
+            "sprint": { "type": "string", "default": "Sprint" },
+            "date": { "type": "string", "default": "Date" },
+            "sentiment": { "type": "string", "default": "Sentiment" },
+            "velocity": { "type": "string", "default": "Velocity" },
+            "storiesCompleted": { "type": "string", "default": "Stories Completed" },
+            "actionItemsTotal": { "type": "string", "default": "Action Items" },
+            "actionItemsCompleted": { "type": "string", "default": "Actions Done" },
+            "mdLink": { "type": "string", "default": "Doc Link" }
+          }
+        }
+      }
     }
   }
 }

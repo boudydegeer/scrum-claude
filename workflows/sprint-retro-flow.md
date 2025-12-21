@@ -128,12 +128,55 @@ If previous retro had action items:
 - Did they help?
 - Any adjustments needed?
 
-### Step 8: Close Retrospective
+### Step 8: Cierre y Documentación
+
+#### 8.1 Compilar datos de la retrospectiva
+
+Antes de cerrar, recopilar toda la información generada durante la sesión:
+
+**Datos a compilar:**
+- Sprint number y fecha actual
+- Métricas del sprint (velocity, stories completadas, bugs)
+- Sentiment general del equipo
+- Items de "What went well" (de Steps 3-4)
+- Items de "What didn't go well" (de Steps 3-4)
+- Análisis de causas raíz (de Step 5)
+- Action items creados con sus issue IDs (de Step 6)
+- Notas y observaciones de cada agente participante
+
+#### 8.2 Sincronizar y documentar
+
+Invocar el skill `retrospective-sync` con los datos compilados.
+
+El skill se encargará de:
+1. Verificar configuración (o guiar setup si no existe)
+2. Generar archivo MD permanente de la retrospectiva
+3. Sincronizar con GitHub Project board (si configurado)
+4. Actualizar estado de action items de retrospectivas anteriores
+5. Reportar resumen de lo guardado/sincronizado
+
+**Ejemplo de invocación:**
+```
+Usar skill retrospective-sync con:
+- sprint: 5
+- date: 2025-01-15
+- metrics: { velocity: 34, storiesCompleted: 8, storiesTotal: 10, bugs: 3 }
+- sentiment: positive
+- wentWell: [lista de items]
+- didntGoWell: [lista de items]
+- rootCauses: [análisis estructurado]
+- actionItems: [{ description, issueNumber, issueUrl, status }]
+- agentNotes: [{ agent, notes }]
+```
+
+#### 8.3 Cerrar sesión
+
 Claude summarizes:
 - Key wins to celebrate
 - Problems acknowledged
 - Action items committed
 - Ownership assigned
+- Confirmation of documentation saved
 
 ## Expected Outcome
 - Team has reflected honestly on the sprint

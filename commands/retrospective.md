@@ -31,3 +31,37 @@ argument-hint: [sprint-number]
 - Velocity trend
 - Code quality metrics
 - Test coverage changes
+
+---
+
+## Documentation and Synchronization
+
+When the retrospective finishes, the system automatically:
+
+### MD File
+Generates a permanent document at `{docsPath}/sprint-{N}-retro.md` containing:
+- Sprint metrics
+- What went well / What didn't go well
+- Root cause analysis
+- Action items with links to issues
+- Notes from each participating agent
+
+### GitHub Board (optional)
+If a `boardId` is configured in settings, syncs with a dedicated GitHub Project board for retrospectives, enabling:
+- Visual tracking of retrospective history
+- Tracking of completed action items
+- Sentiment metrics per sprint
+
+### Configuration
+In `.scrum-claude.json`:
+```json
+{
+  "retrospective": {
+    "boardId": "PVT_xxxx",
+    "docsPath": "docs/retrospectives"
+  }
+}
+```
+
+### First Run
+If there is no configuration, the system will prompt at the end of the first retrospective asking if you want to configure it.
