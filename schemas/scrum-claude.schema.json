@@ -375,6 +375,60 @@
           "description": "Number of sprints to use for velocity calculations"
         }
       }
+    },
+    "discover": {
+      "type": "object",
+      "description": "Configuration for the /agile:discover command to import existing documentation into GitHub Projects",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["docs/", "specs/", "requirements/", "ROADMAP.md", "TODO.md", "BACKLOG.md"],
+          "description": "Folders and specific files to scan for documentation"
+        },
+        "pattern": {
+          "type": "string",
+          "default": "**/*.md",
+          "description": "Glob pattern for file matching within source folders"
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["**/archive/**", "**/_old/**"],
+          "description": "Patterns to exclude from scanning"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["interactive", "batch", "auto"],
+          "default": "interactive",
+          "description": "Interaction mode for item processing: interactive (one-by-one with user), batch (summary first, then details), auto (PO decides autonomously)"
+        },
+        "labels": {
+          "type": "object",
+          "description": "Labels to apply to created items in GitHub",
+          "properties": {
+            "epic": {
+              "type": "string",
+              "default": "epic",
+              "description": "Label to apply to created Epics"
+            },
+            "task": {
+              "type": "string",
+              "default": "task",
+              "description": "Label to apply to created Tasks"
+            },
+            "discovered": {
+              "type": "string",
+              "default": "discovered",
+              "description": "Label to mark items as imported via discover command"
+            }
+          }
+        }
+      }
     }
   }
 }
