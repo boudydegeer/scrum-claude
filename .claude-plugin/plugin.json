@@ -1,6 +1,6 @@
 {
   "name": "agile",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Transform Claude Code into a complete Agile development team with Product Owner, Tech Lead, QA, DevOps, Security, and Code Reviewer agents.",
   "author": {
     "name": "Boudy de Geer"
