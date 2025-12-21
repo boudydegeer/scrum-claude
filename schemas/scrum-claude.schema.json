@@ -148,6 +148,52 @@
           }
         }
       }
+    },
+    "specWriter": {
+      "type": "object",
+      "description": "Configuration for the Spec Writer agent during refinement",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable/disable Spec Writer during refinement"
+        },
+        "requireApproval": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require user approval before saving the spec"
+        },
+        "analyzeCodebase": {
+          "type": "boolean",
+          "default": true,
+          "description": "Analyze codebase files for context when generating specs"
+        },
+        "output": {
+          "type": "object",
+          "description": "Output configuration for generated specs",
+          "properties": {
+            "updateIssue": {
+              "type": "boolean",
+              "default": true,
+              "description": "Update the GitHub issue body with the spec"
+            },
+            "saveMd": {
+              "type": "boolean",
+              "default": false,
+              "description": "Save spec as MD file"
+            },
+            "mdPath": {
+              "type": "string",
+              "default": "docs/specs",
+              "description": "Path where spec MD files are saved"
+            }
+          }
+        },
+        "templatePath": {
+          "type": "string",
+          "description": "Custom template path for specs (optional)"
+        }
+      }
     }
   }
 }

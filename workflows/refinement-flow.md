@@ -45,20 +45,73 @@ Filter for items NOT marked as refined.
 - If security concerns → Consult **Security** agent
 - If infrastructure needs → Consult **DevOps** agent
 
-#### 3.3 Discuss with User
+#### 3.3 Invocar Spec Writer Agent
+
+Una vez recopilado el input de los agentes expertos, invocar al **Spec Writer Agent** para generar la especificación ejecutable.
+
+**Verificar configuración en `.scrum-claude.json`:**
+- Si `specWriter.enabled` es `false` → saltar este paso
+- Si no hay configuración → usar defaults (`enabled: true`, `requireApproval: true`, `analyzeCodebase: true`)
+
+**Proceso:**
+
+1. **Preparar inputs para el Spec Writer:**
+   - Issue título y descripción original
+   - Notas del Tech Lead (arquitectura, enfoque técnico)
+   - Notas de Security (si aplica)
+   - Notas de DevOps (si aplica)
+   - Notas de QA (estrategia de testing)
+
+2. **Invocar Spec Writer:**
+   ```
+   Agente: spec-writer
+   Input: issue + notas de agentes + config
+   ```
+
+3. **Si `analyzeCodebase: true`:**
+   - El Spec Writer explorará archivos relevantes del proyecto
+   - Identificará patrones existentes, paths exactos, código de referencia
+
+4. **Spec Writer genera especificación completa:**
+   - Objetivo y contexto
+   - Criterios de aceptación
+   - Archivos a modificar con paths exactos
+   - Pasos de implementación con código
+   - Tests requeridos con inputs/outputs
+   - Estimación con justificación
+
+5. **Si `requireApproval: true`:**
+   - Mostrar spec al usuario
+   - Preguntar: "¿Esta spec está correcta? (sí/ajustes necesarios)"
+   - Si necesita ajustes → indicar qué cambiar → regenerar
+   - Repetir hasta aprobación
+
+6. **Guardar spec según configuración:**
+   - Si `output.updateIssue: true` → actualizar body del issue con la spec
+   - Si `output.saveMd: true` → guardar en `{output.mdPath}/issue-{N}-spec.md`
+   - Si ambos → hacer las dos cosas
+
+**Comando para actualizar issue:**
+```bash
+gh issue edit <issue-number> --body "$(cat spec.md)"
+```
+
+**Resultado:** Issue actualizado con spec completa, listo para continuar el refinement.
+
+#### 3.4 Discuss with User
 Ask the user:
 1. "What are the acceptance criteria for this task?"
 2. "Are there any dependencies?"
 3. "What's the estimated complexity? (S/M/L/XL)"
 
-#### 3.4 Update Issue
+#### 3.5 Update Issue
 Use `comment-issue` skill to add:
 - Acceptance criteria
 - Dependencies identified
 - Complexity estimate
 - Technical notes from expert agents
 
-#### 3.5 Mark as Refined
+#### 3.6 Mark as Refined
 Update the issue status/label to "Refined" in GitHub Project.
 
 ### Step 4: Continue or Stop
