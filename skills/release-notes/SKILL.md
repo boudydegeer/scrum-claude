@@ -90,7 +90,7 @@ Improvements: 4
 
 ---
 
-**Full Changelog**: https://github.com/user/repo/compare/vX.Y.Z-1...vX.Y.Z
+**Full Changelog**: https://github.com/boudydegeer/scrum-claude/compare/vX.Y.Z-1...vX.Y.Z
 ```
 
 ### Step 4: Create GitHub Release

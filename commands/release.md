@@ -132,7 +132,7 @@ URL: https://example.com
 
 ✅ Release vX.Y.Z complete!
 
-Release URL: https://github.com/user/repo/releases/tag/vX.Y.Z
+Release URL: https://github.com/boudydegeer/scrum-claude/releases/tag/vX.Y.Z
 ```
 
 ## Rollback

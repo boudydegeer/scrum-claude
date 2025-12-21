@@ -43,7 +43,7 @@ Scrum-Claude is a Claude Code plugin that provides a complete Agile/Scrum framew
 claude plugins add scrum-claude
 
 # Or install from source
-git clone https://github.com/user/scrum-claude
+git clone https://github.com/boudydegeer/scrum-claude
 cd scrum-claude
 claude plugins link .
 ```
