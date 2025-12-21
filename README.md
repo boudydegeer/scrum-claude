@@ -1,133 +1,190 @@
-# Agile Team Plugin for Claude Code
+# Scrum-Claude
 
-Transform Claude Code into a complete Agile development team with automated workflows, GitHub Projects integration, and specialized agents.
+> Transform Claude Code into a complete Agile development team with Human-On-The-Loop supervision.
 
-## Features
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)]()
+[![License](https://img.shields.io/badge/license-MIT-green.svg)]()
 
-### Agents (7)
-- **scrum-master** - Facilitates ceremonies, assigns tasks, coordinates team
-- **product-owner** - Feature prioritization and requirements
-- **tech-lead** - Architectural decisions and technical guidance
-- **code-reviewer** - Code quality and security review
-- **qa-tester** - Test strategy and quality assurance
-- **devops** - Deployment and infrastructure
-- **security** - Security audits and compliance
+## Overview
 
-### Commands (7)
-- `/agile:setup` - Configure GitHub Projects integration
-- `/agile:refinement` - Refine backlog items before sprint
-- `/agile:sprint-planning [number]` - Plan a sprint (requires refined tasks)
-- `/agile:daily-standup` - Generate daily status report
-- `/agile:code-review [branch]` - Review code changes
-- `/agile:retrospective [number]` - Sprint retrospective
-- `/agile:deploy [environment]` - Deploy with checks
+Scrum-Claude is a Claude Code plugin that provides a complete Agile/Scrum framework where:
+- **AI Agents** execute development work (coding, testing, reviewing, deploying)
+- **You** supervise, approve critical decisions, and set direction
+- **GitHub Projects** serves as the single source of truth
 
-### Skills (5)
-- **TDD Workflow** - Red-green-refactor cycle
-- **Git Flow Strategy** - Branching and commits
-- **API Design Standards** - REST conventions
-- **move-issue** - Move issues between statuses (for agents)
-- **comment-issue** - Comment on issues (for agents)
+### Philosophy: Human-On-The-Loop
 
-### Workflows (11)
-Documented workflows guide Claude through every Scrum ceremony:
-- Refinement, Sprint Planning, Work Flow, Daily Standup
-- Sprint Review, Sprint Retrospective
-- Code Review, Deploy, Security Audit
-- Bug Triage, Feature Request
-
-## Installation
-
-```bash
-# Add the marketplace
-/plugin marketplace add boudydegeer/scrum-claude
-
-# Install the plugin
-/plugin install agile@scrum-claude
+```
+┌─────────────────────────────────────────┐
+│           YOU (Supervisor)              │
+│  • View dashboards                      │
+│  • Approve at checkpoints               │
+│  • Override when needed                 │
+└─────────────────────────────────────────┘
+                    │
+         ┌──────────┴──────────┐
+         ▼                     ▼
+   [Checkpoint]          [Checkpoint]
+         │                     │
+         ▼                     ▼
+┌─────────────────────────────────────────┐
+│           AI AGENTS (Executors)         │
+│  Scrum Master │ Tech Lead │ Developer   │
+│  QA │ Security │ DevOps │ Code Reviewer │
+└─────────────────────────────────────────┘
 ```
 
 ## Quick Start
 
+### Installation
+
 ```bash
-# 1. Setup GitHub Projects integration
+# Add plugin to Claude Code
+claude plugins add scrum-claude
+
+# Or install from source
+git clone https://github.com/user/scrum-claude
+cd scrum-claude
+claude plugins link .
+```
+
+### Setup
+
+```bash
+# Configure GitHub Projects integration
 /agile:setup
-
-# 2. Refine your backlog
-/agile:refinement
-
-# 3. Plan your sprint
-/agile:sprint-planning 1
-
-# 4. Start working
-"Let's start working"
-
-# 5. Daily status
-/agile:daily-standup
 ```
 
-## GitHub Projects Integration
+### Basic Usage
 
-The plugin integrates with GitHub Projects for full backlog management:
+```bash
+# Plan a sprint
+/agile:sprint-planning
 
-1. **Configuration** - Store project settings in `.scrum-claude.json`
-2. **Board Reading** - Fetch items, statuses, and fields
-3. **Status Updates** - Agents move issues automatically
-4. **Comments** - Agents document progress on issues
+# Execute tasks autonomously
+/agile:execute
 
-### Automated Workflow
+# Check status anytime
+/agile:status
 
+# Run retrospective
+/agile:retrospective
 ```
-User: "Let's start working"
-    ↓
-Scrum Master: Reads board → Selects task → Assigns to agent
-    ↓
-Agent: Moves to "In Progress" → Implements → Moves to "In Review"
-    ↓
-QA Agent: Reviews → Pass? → Move to "Done"
-                  → Fail? → Back to "In Progress" (with comments)
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `/agile:setup` | Configure GitHub Projects integration |
+| `/agile:brainstorm` | Refine feature ideas into detailed designs |
+| `/agile:refinement` | Prepare backlog items for sprint |
+| `/agile:estimate` | Collaborative estimation session |
+| `/agile:sprint-planning` | Plan the next sprint |
+| `/agile:execute` | Execute sprint tasks autonomously |
+| `/agile:status` | View sprint dashboard |
+| `/agile:metrics` | View velocity and performance metrics |
+| `/agile:blockers` | Manage and escalate blockers |
+| `/agile:code-review` | Comprehensive code review |
+| `/agile:daily-standup` | Generate daily status report |
+| `/agile:release` | Execute release pipeline |
+| `/agile:deploy` | Deploy with safety checks |
+| `/agile:retrospective` | Sprint retrospective with insights |
+
+## Agents
+
+| Agent | Role |
+|-------|------|
+| **Scrum Master** | Orchestrates the team, facilitates ceremonies |
+| **Product Owner** | Prioritizes backlog, defines requirements |
+| **Tech Lead** | Architectural decisions, technical guidance |
+| **Developer** | Implements features using TDD |
+| **QA Tester** | Test strategy, quality assurance |
+| **Security** | Security audits, vulnerability assessment |
+| **DevOps** | Deployment, infrastructure, CI/CD |
+| **Code Reviewer** | Code quality, best practices |
+
+## Human-On-The-Loop Supervision
+
+### Four Levels of Involvement
+
+1. **Passive (90% of time)** - Agents work autonomously
+2. **Notified** - Alerts when attention needed
+3. **Required** - Checkpoints that pause for approval
+4. **Override** - Direct intervention anytime
+
+### Checkpoints
+
+Agents pause and request your approval for:
+- New feature designs
+- Security-sensitive changes
+- Production deployments
+- Quality gate overrides
+- Blockers requiring direction
+
+### Dashboard
+
+```bash
+/agile:status
+
+┌─────────────────────────────────────────┐
+│  SPRINT 3 - Day 4/10                    │
+├─────────────────────────────────────────┤
+│  Progress: ████████░░░░ 53%             │
+│  Velocity: 12 pts/sprint                │
+│                                         │
+│  🟢 Done: 4 │ 🔵 In Progress: 2         │
+│  ⚪ Todo: 3 │ 🔴 Blocked: 1             │
+└─────────────────────────────────────────┘
 ```
+
+## MCP Server
+
+The plugin includes an MCP server for real-time GitHub Projects synchronization:
+
+```bash
+# Install MCP server
+cd mcp-servers/github-project-watcher
+npm install && npm run build
+
+# Configure in Claude settings
+```
+
+See `mcp-servers/github-project-watcher/README.md` for details.
 
 ## Configuration
 
-Create `.scrum-claude.json` in your project root (or use `/agile:setup`):
+Settings in `.scrum-claude.json`:
 
 ```json
 {
-  "version": "1.0",
   "github": {
-    "project": {
-      "number": 1,
-      "owner": "@me",
-      "ownerType": "user"
-    },
-    "fields": {
-      "status": "Status",
-      "sprint": "Sprint",
-      "priority": "Priority",
-      "estimate": "Estimate"
-    },
-    "statuses": {
-      "backlog": "Backlog",
-      "todo": "Todo",
-      "inProgress": "In Progress",
-      "inReview": "In Review",
-      "done": "Done"
-    }
+    "project": { "number": 1, "owner": "@me" }
+  },
+  "sprint": {
+    "durationDays": 14
+  },
+  "qualityGates": {
+    "minCoverage": 80,
+    "requiredChecks": ["tests", "lint", "security"]
+  },
+  "checkpoints": {
+    "designApproval": true,
+    "securityChanges": true,
+    "productionDeploy": true
   }
 }
 ```
 
-## Refinement Required
+## Documentation
 
-**Important:** Tasks must be refined before entering a sprint.
-
-The refinement process:
-1. Analyze task feasibility (with expert agents)
-2. Define acceptance criteria
-3. Estimate complexity (S/M/L/XL)
-4. Document dependencies
-5. Mark as "Refined"
+- [Framework Architecture](docs/FRAMEWORK.md) - Complete architecture guide
+- [Workflows](workflows/README.md) - Detailed workflow documentation
+- [Skills](skills/) - Available skills reference
 
 ## License
 
-MIT
+MIT License - See LICENSE file for details.
+
+## Author
+
+Boudy de Geer

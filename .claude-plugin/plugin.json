@@ -1,7 +1,7 @@
 {
   "name": "agile",
-  "version": "1.1.1",
-  "description": "Transform Claude Code into a complete Agile development team with Product Owner, Tech Lead, QA, DevOps, Security, and Code Reviewer agents.",
+  "version": "2.0.0",
+  "description": "Complete Agile/Scrum framework for Claude Code with Human-On-The-Loop supervision. AI agents execute development work while you supervise and approve at checkpoints. Includes GitHub Projects integration, specialized agents, and automated ceremonies.",
   "author": {
     "name": "Boudy de Geer"
   },
@@ -13,6 +13,9 @@
     "sprint",
     "code-review",
     "tdd",
-    "devops"
+    "devops",
+    "github-projects",
+    "human-on-the-loop",
+    "agents"
   ]
 }
