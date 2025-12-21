@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/boudydegeer/scrum-claude/schemas/scrum-claude.schema.json",
+  "title": "scrum-claude Configuration",
+  "description": "Configuration schema for scrum-claude GitHub Projects integration",
+  "type": "object",
+  "required": ["version", "github"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Configuration version",
+      "const": "1.0"
+    },
+    "github": {
+      "type": "object",
+      "description": "GitHub Projects configuration",
+      "required": ["project"],
+      "properties": {
+        "project": {
+          "type": "object",
+          "description": "GitHub Project settings",
+          "required": ["number", "owner"],
+          "properties": {
+            "number": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "GitHub Project number (visible in project URL)"
+            },
+            "owner": {
+              "type": "string",
+              "description": "Project owner (@me for personal, username, or org name)"
+            },
+            "ownerType": {
+              "type": "string",
+              "enum": ["user", "organization"],
+              "default": "user",
+              "description": "Type of project owner"
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "description": "Mapping of field purposes to actual field names in GitHub Project",
+          "properties": {
+            "status": {
+              "type": "string",
+              "default": "Status",
+              "description": "Name of the Status field"
+            },
+            "sprint": {
+              "type": "string",
+              "default": "Sprint",
+              "description": "Name of the Sprint/Iteration field"
+            },
+            "priority": {
+              "type": "string",
+              "default": "Priority",
+              "description": "Name of the Priority field"
+            },
+            "estimate": {
+              "type": "string",
+              "default": "Estimate",
+              "description": "Name of the Estimate/Story Points field"
+            },
+            "refined": {
+              "type": "string",
+              "default": "Refined",
+              "description": "Name of the Refined field or label"
+            }
+          }
+        },
+        "statuses": {
+          "type": "object",
+          "description": "Mapping of status purposes to actual status names in GitHub Project",
+          "properties": {
+            "backlog": {
+              "type": "string",
+              "default": "Backlog",
+              "description": "Status name for backlog items"
+            },
+            "todo": {
+              "type": "string",
+              "default": "Todo",
+              "description": "Status name for ready-to-work items"
+            },
+            "inProgress": {
+              "type": "string",
+              "default": "In Progress",
+              "description": "Status name for in-progress items"
+            },
+            "inReview": {
+              "type": "string",
+              "default": "In Review",
+              "description": "Status name for items awaiting review"
+            },
+            "done": {
+              "type": "string",
+              "default": "Done",
+              "description": "Status name for completed items"
+            }
+          }
+        }
+      }
+    },
+    "sprint": {
+      "type": "object",
+      "description": "Sprint settings",
+      "properties": {
+        "durationDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 14,
+          "description": "Sprint duration in days"
+        },
+        "currentNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Current sprint number"
+        }
+      }
+    }
+  }
+}
