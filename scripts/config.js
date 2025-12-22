@@ -1,20 +1,29 @@
 /**
  * scrum-claude Configuration Loader
  *
- * This module handles loading and validating configuration from .scrum-claude.json.
+ * This module handles loading and validating configuration from config files.
  * It provides sensible defaults for all configuration options and supports
  * environment variable overrides for MCP settings.
  *
  * Configuration Priority (highest to lowest):
  * 1. Environment variables
- * 2. User's .scrum-claude.json
- * 3. Default values
+ * 2. User's .scrum-claude/config.yaml (preferred)
+ * 3. User's .scrum-claude.json (deprecated, for migration)
+ * 4. Default values
  *
  * @module config
  */
 
 const fs = require('fs');
 const path = require('path');
+
+// Try to load js-yaml, fallback gracefully if not available
+let yaml;
+try {
+  yaml = require('js-yaml');
+} catch (e) {
+  yaml = null;
+}
 
 /**
  * Default configuration values for scrum-claude.
@@ -87,10 +96,14 @@ function deepMerge(target, source) {
 }
 
 /**
- * Load configuration from .scrum-claude.json file.
+ * Load configuration from config files.
  * Merges user configuration with defaults and applies environment variable overrides.
  *
- * @param {string} [projectPath=process.cwd()] - The directory containing .scrum-claude.json
+ * Looks for configuration in this order:
+ * 1. .scrum-claude/config.yaml (preferred)
+ * 2. .scrum-claude.json (deprecated, for migration)
+ *
+ * @param {string} [projectPath=process.cwd()] - The directory containing config files
  * @returns {Object} The merged configuration object
  *
  * @example
@@ -106,16 +119,35 @@ function deepMerge(target, source) {
  * const projectNumber = loadConfig().github.project.number;
  */
 function loadConfig(projectPath = process.cwd()) {
-  const configPath = path.join(projectPath, '.scrum-claude.json');
+  const yamlConfigPath = path.join(projectPath, '.scrum-claude', 'config.yaml');
+  const jsonConfigPath = path.join(projectPath, '.scrum-claude.json');
 
   let config = { ...DEFAULTS };
+  let configLoaded = false;
 
-  // Load user configuration if it exists
-  if (fs.existsSync(configPath)) {
+  // Try YAML config first (preferred)
+  if (fs.existsSync(yamlConfigPath)) {
+    if (yaml) {
+      try {
+        const fileContents = fs.readFileSync(yamlConfigPath, 'utf8');
+        const userConfig = yaml.load(fileContents);
+        config = deepMerge(DEFAULTS, userConfig);
+        configLoaded = true;
+      } catch (err) {
+        console.warn(`Warning: Could not parse .scrum-claude/config.yaml: ${err.message}`);
+      }
+    } else {
+      console.warn('Warning: js-yaml package not installed. Run: npm install js-yaml');
+    }
+  }
+
+  // Fallback to JSON config (deprecated)
+  if (!configLoaded && fs.existsSync(jsonConfigPath)) {
     try {
-      const fileContents = fs.readFileSync(configPath, 'utf8');
+      const fileContents = fs.readFileSync(jsonConfigPath, 'utf8');
       const userConfig = JSON.parse(fileContents);
       config = deepMerge(DEFAULTS, userConfig);
+      console.warn('Note: .scrum-claude.json is deprecated. Consider migrating to .scrum-claude/config.yaml');
     } catch (err) {
       console.warn(`Warning: Could not parse .scrum-claude.json: ${err.message}`);
     }

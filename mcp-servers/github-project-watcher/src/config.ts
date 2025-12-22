@@ -1,10 +1,12 @@
 /**
  * Configuration loader for scrum-claude MCP server
- * Reads from .scrum-claude.json with ENV variable overrides
+ * Reads from .scrum-claude/config.yaml (preferred) or .scrum-claude.json (deprecated)
+ * with ENV variable overrides
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
+import * as yaml from 'yaml';
 
 export interface GitHubProjectConfig {
   number: number;
@@ -55,15 +57,31 @@ const DEFAULTS: ScrumClaudeConfig = {
 };
 
 export function loadConfig(): ScrumClaudeConfig {
-  // Try to load from .scrum-claude.json
-  const configPath = path.join(process.cwd(), '.scrum-claude.json');
+  // Config file paths
+  const yamlConfigPath = path.join(process.cwd(), '.scrum-claude', 'config.yaml');
+  const jsonConfigPath = path.join(process.cwd(), '.scrum-claude.json');
 
   let config = { ...DEFAULTS };
+  let configLoaded = false;
 
-  if (fs.existsSync(configPath)) {
+  // Try YAML config first (preferred)
+  if (fs.existsSync(yamlConfigPath)) {
     try {
-      const userConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      const fileContents = fs.readFileSync(yamlConfigPath, 'utf8');
+      const userConfig = yaml.parse(fileContents);
       config = deepMerge(DEFAULTS, userConfig);
+      configLoaded = true;
+    } catch (err) {
+      console.warn(`Could not parse .scrum-claude/config.yaml: ${err}`);
+    }
+  }
+
+  // Fallback to JSON config (deprecated)
+  if (!configLoaded && fs.existsSync(jsonConfigPath)) {
+    try {
+      const userConfig = JSON.parse(fs.readFileSync(jsonConfigPath, 'utf8'));
+      config = deepMerge(DEFAULTS, userConfig);
+      console.warn('Note: .scrum-claude.json is deprecated. Consider migrating to .scrum-claude/config.yaml');
     } catch (err) {
       console.warn(`Could not parse .scrum-claude.json: ${err}`);
     }

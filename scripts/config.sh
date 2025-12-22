@@ -1,10 +1,11 @@
 #!/bin/bash
 # scrum-claude Configuration Helper
-# Provides functions to read configuration values from .scrum-claude.json
+# Provides functions to read configuration values from config files
 #
 # This script centralizes configuration access for all scrum-claude bash scripts.
-# It reads from .scrum-claude.json and provides sensible defaults when the config
-# file doesn't exist or when specific values are not set.
+# It reads from .scrum-claude/config.yaml (preferred) or .scrum-claude.json (deprecated)
+# and provides sensible defaults when the config file doesn't exist or when specific
+# values are not set.
 #
 # Usage:
 #   source scripts/config.sh
@@ -14,17 +15,34 @@
 # Or with the generic get_config function:
 #   value=$(get_config "github.project.number" "1")
 
-# Configuration file path (relative to project root)
-CONFIG_FILE=".scrum-claude.json"
+# Configuration file paths (relative to project root)
+YAML_CONFIG_FILE=".scrum-claude/config.yaml"
+JSON_CONFIG_FILE=".scrum-claude.json"
+
+# Determine which config file to use
+_get_config_file() {
+  if [ -f "$YAML_CONFIG_FILE" ]; then
+    echo "$YAML_CONFIG_FILE"
+  elif [ -f "$JSON_CONFIG_FILE" ]; then
+    echo "$JSON_CONFIG_FILE"
+  else
+    echo ""
+  fi
+}
+
+# Check if using YAML config
+_is_yaml_config() {
+  [ -f "$YAML_CONFIG_FILE" ]
+}
 
 # ============================================================================
 # Core Configuration Function
 # ============================================================================
 
-# get_config - Retrieve a configuration value by JSON path with fallback default
+# get_config - Retrieve a configuration value by path with fallback default
 #
 # Arguments:
-#   $1 - JSON path using dot notation (e.g., "github.project.number")
+#   $1 - Path using dot notation (e.g., "github.project.number")
 #   $2 - Default value to return if path doesn't exist or file is missing
 #
 # Returns:
@@ -38,22 +56,38 @@ get_config() {
   local path="$1"
   local default="$2"
 
-  # Return default if config file doesn't exist
-  if [ ! -f "$CONFIG_FILE" ]; then
+  local config_file
+  config_file=$(_get_config_file)
+
+  # Return default if no config file exists
+  if [ -z "$config_file" ]; then
     echo "$default"
     return 0
   fi
 
-  # Check if jq is available
-  if ! command -v jq &> /dev/null; then
-    echo "Warning: jq is required for config parsing" >&2
-    echo "$default"
-    return 1
-  fi
-
-  # Extract value using jq, returning empty string if path doesn't exist
   local value
-  value=$(jq -r ".$path // empty" "$CONFIG_FILE" 2>/dev/null)
+
+  if _is_yaml_config; then
+    # Parse YAML config using yq
+    if ! command -v yq &> /dev/null; then
+      echo "Warning: yq is required for YAML config parsing. Install with: brew install yq" >&2
+      echo "$default"
+      return 1
+    fi
+
+    # Extract value using yq, returning empty string if path doesn't exist
+    value=$(yq -r ".$path // empty" "$config_file" 2>/dev/null)
+  else
+    # Parse JSON config using jq (deprecated path)
+    if ! command -v jq &> /dev/null; then
+      echo "Warning: jq is required for JSON config parsing" >&2
+      echo "$default"
+      return 1
+    fi
+
+    # Extract value using jq, returning empty string if path doesn't exist
+    value=$(jq -r ".$path // empty" "$config_file" 2>/dev/null)
+  fi
 
   # Return value if found, otherwise return default
   echo "${value:-$default}"
@@ -229,17 +263,28 @@ get_field_refined() {
 # Utility Functions
 # ============================================================================
 
-# Check if configuration file exists
+# Check if any configuration file exists
 config_exists() {
-  [ -f "$CONFIG_FILE" ]
+  [ -f "$YAML_CONFIG_FILE" ] || [ -f "$JSON_CONFIG_FILE" ]
+}
+
+# Get the path of the active config file
+get_config_path() {
+  _get_config_file
 }
 
 # Print all configuration (for debugging)
 print_config() {
-  if config_exists; then
-    cat "$CONFIG_FILE"
+  local config_file
+  config_file=$(_get_config_file)
+
+  if [ -n "$config_file" ]; then
+    echo "Using config: $config_file"
+    cat "$config_file"
   else
-    echo "Configuration file not found: $CONFIG_FILE" >&2
+    echo "Configuration file not found. Looked for:" >&2
+    echo "  - $YAML_CONFIG_FILE (preferred)" >&2
+    echo "  - $JSON_CONFIG_FILE (deprecated)" >&2
     return 1
   fi
 }
@@ -248,9 +293,19 @@ print_config() {
 validate_dependencies() {
   local missing=0
 
-  if ! command -v jq &> /dev/null; then
-    echo "Error: jq is required but not installed" >&2
-    missing=1
+  # Check for YAML parser if using YAML config
+  if _is_yaml_config; then
+    if ! command -v yq &> /dev/null; then
+      echo "Error: yq is required for YAML config parsing" >&2
+      echo "  Install with: brew install yq" >&2
+      missing=1
+    fi
+  else
+    # Check for JSON parser if using JSON config
+    if [ -f "$JSON_CONFIG_FILE" ] && ! command -v jq &> /dev/null; then
+      echo "Error: jq is required for JSON config parsing" >&2
+      missing=1
+    fi
   fi
 
   if ! command -v gh &> /dev/null; then
