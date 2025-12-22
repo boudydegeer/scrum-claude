@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
 import { useApi } from './useApi'
 import { boardKeys, type ProjectIssue } from './useBoard'
 
@@ -41,6 +42,10 @@ export function useIssues() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: issueKeys.all })
       queryClient.invalidateQueries({ queryKey: boardKeys.all })
+      toast.success('Issue created successfully')
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to create issue: ${error.message}`)
     },
   })
 
@@ -52,6 +57,10 @@ export function useIssues() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: issueKeys.all })
       queryClient.invalidateQueries({ queryKey: boardKeys.all })
+      toast.success('Issue updated successfully')
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to update issue: ${error.message}`)
     },
   })
 
@@ -63,6 +72,9 @@ export function useIssues() {
       queryClient.invalidateQueries({ queryKey: issueKeys.all })
       queryClient.invalidateQueries({ queryKey: boardKeys.all })
     },
+    onError: (error: Error) => {
+      toast.error(`Failed to move issue: ${error.message}`)
+    },
   })
 
   const deleteMutation = useMutation({
@@ -72,6 +84,10 @@ export function useIssues() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: issueKeys.all })
       queryClient.invalidateQueries({ queryKey: boardKeys.all })
+      toast.success('Issue deleted successfully')
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to delete issue: ${error.message}`)
     },
   })
 
@@ -82,6 +98,10 @@ export function useIssues() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: issueKeys.all })
       queryClient.invalidateQueries({ queryKey: boardKeys.all })
+      toast.success('Sprint assignment updated')
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to assign sprint: ${error.message}`)
     },
   })
 

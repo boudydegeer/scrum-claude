@@ -245,11 +245,18 @@ export interface ErrorPayload {
   error: string
 }
 
+export type FileChangeCallback = (payload: FileChangePayload) => void
+export type SyncCompleteCallback = (payload: SyncCompletePayload) => void
+
 export function useScrumClaudeSocket(options: Omit<UseWebSocketOptions, 'onMessage'> = {}) {
   const fileChanges = ref<FileChangePayload[]>([])
   const lastSync = ref<SyncCompletePayload | null>(null)
   const connectionInfo = ref<ConnectionPayload | null>(null)
   const lastError = ref<ErrorPayload | null>(null)
+
+  // Callback subscribers
+  const fileChangeCallbacks = ref<Set<FileChangeCallback>>(new Set())
+  const syncCompleteCallbacks = ref<Set<SyncCompleteCallback>>(new Set())
 
   const wsReturn = useWebSocket<ScrumClaudeEvent>('/ws', {
     ...options,
@@ -257,12 +264,20 @@ export function useScrumClaudeSocket(options: Omit<UseWebSocketOptions, 'onMessa
       try {
         const message = JSON.parse(event.data) as ScrumClaudeEvent
         switch (message.type) {
-          case 'file_change':
-            fileChanges.value = [message.payload as FileChangePayload, ...fileChanges.value.slice(0, 99)]
+          case 'file_change': {
+            const payload = message.payload as FileChangePayload
+            fileChanges.value = [payload, ...fileChanges.value.slice(0, 99)]
+            // Notify all subscribers
+            fileChangeCallbacks.value.forEach(callback => callback(payload))
             break
-          case 'sync_complete':
-            lastSync.value = message.payload as SyncCompletePayload
+          }
+          case 'sync_complete': {
+            const payload = message.payload as SyncCompletePayload
+            lastSync.value = payload
+            // Notify all subscribers
+            syncCompleteCallbacks.value.forEach(callback => callback(payload))
             break
+          }
           case 'connected':
             connectionInfo.value = message.payload as ConnectionPayload
             break
@@ -284,6 +299,28 @@ export function useScrumClaudeSocket(options: Omit<UseWebSocketOptions, 'onMessa
     lastError.value = null
   }
 
+  /**
+   * Subscribe to file change events
+   * @returns Unsubscribe function
+   */
+  function onFileChange(callback: FileChangeCallback): () => void {
+    fileChangeCallbacks.value.add(callback)
+    return () => {
+      fileChangeCallbacks.value.delete(callback)
+    }
+  }
+
+  /**
+   * Subscribe to sync complete events
+   * @returns Unsubscribe function
+   */
+  function onSyncComplete(callback: SyncCompleteCallback): () => void {
+    syncCompleteCallbacks.value.add(callback)
+    return () => {
+      syncCompleteCallbacks.value.delete(callback)
+    }
+  }
+
   return {
     ...wsReturn,
     fileChanges: readonly(fileChanges),
@@ -292,6 +329,8 @@ export function useScrumClaudeSocket(options: Omit<UseWebSocketOptions, 'onMessa
     lastError: readonly(lastError),
     clearFileChanges,
     clearError,
+    onFileChange,
+    onSyncComplete,
   }
 }
 

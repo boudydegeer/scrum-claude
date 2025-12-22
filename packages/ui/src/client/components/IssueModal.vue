@@ -9,10 +9,10 @@ import {
   DialogFooter
 } from '@/components/ui'
 import { Button, Input, Textarea, Badge } from '@/components/ui'
+import MarkdownPreview from '@/components/MarkdownPreview.vue'
 import { useIssueModal } from '@/composables/useIssueModal'
 import { useIssues } from '@/composables/useIssues'
 import { useSprints } from '@/composables/useSprints'
-import { marked } from 'marked'
 import { X, Save, Trash2, Loader2 } from 'lucide-vue-next'
 import { cn } from '@/lib/utils'
 
@@ -34,11 +34,6 @@ const descriptionTab = ref<'write' | 'preview'>('write')
 const newLabel = ref('')
 
 const isLoading = computed(() => isCreating.value || isUpdating.value || isDeleting.value)
-
-const markdownPreview = computed(() => {
-  if (!formData.value.description) return '<p class="text-muted-foreground">Nothing to preview</p>'
-  return marked(formData.value.description)
-})
 
 const priorityOptions = [
   { value: 'highest', label: 'Highest', color: 'text-red-500' },
@@ -144,9 +139,14 @@ watch(isOpen, (open) => {
           />
           <div
             v-else
-            class="min-h-[150px] p-3 rounded-md border bg-muted/50 prose prose-sm dark:prose-invert max-w-none"
-            v-html="markdownPreview"
-          />
+            class="min-h-[150px] p-3 rounded-md border bg-muted/50"
+          >
+            <MarkdownPreview
+              v-if="formData.description"
+              :content="formData.description"
+            />
+            <p v-else class="text-muted-foreground">Nothing to preview</p>
+          </div>
         </div>
 
         <!-- Priority & Status -->

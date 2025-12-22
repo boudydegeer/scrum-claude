@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { RouterView } from 'vue-router'
+import { Toaster } from 'vue-sonner'
 import Sidebar from './components/Sidebar.vue'
 import Header from './components/Header.vue'
+import { useRealtimeSync } from './composables/useRealtimeSync'
+
+// Initialize real-time sync with WebSocket for automatic query invalidation
+useRealtimeSync()
 
 // Sidebar state
 const sidebarCollapsed = ref(false)
 </script>
 
 <template>
+  <Toaster richColors position="top-right" />
   <div class="flex h-screen bg-background text-foreground">
     <!-- Sidebar -->
     <Sidebar v-model:collapsed="sidebarCollapsed" />

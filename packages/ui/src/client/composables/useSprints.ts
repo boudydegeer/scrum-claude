@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
 import { useApi } from './useApi'
 import { boardKeys, type ProjectIssue } from './useBoard'
 
@@ -50,6 +51,10 @@ export function useSprints() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: sprintKeys.all })
+      toast.success('Sprint created successfully')
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to create sprint: ${error.message}`)
     },
   })
 
@@ -60,6 +65,10 @@ export function useSprints() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: sprintKeys.all })
+      toast.success('Sprint updated successfully')
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to update sprint: ${error.message}`)
     },
   })
 

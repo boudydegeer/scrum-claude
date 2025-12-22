@@ -8,7 +8,10 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  Moon,
+  Sun,
 } from 'lucide-vue-next'
+import { useTheme } from '@/composables/useTheme'
 import { cn } from '@/lib/utils'
 
 interface NavItem {
@@ -27,6 +30,7 @@ const emit = defineEmits<{
 
 const route = useRoute()
 const router = useRouter()
+const { isDark, toggleDark } = useTheme()
 
 const navItems: NavItem[] = [
   { name: 'Kanban', path: '/', icon: LayoutGrid },
@@ -95,8 +99,24 @@ const navigate = (path: string) => {
       </ul>
     </nav>
 
-    <!-- Collapse toggle -->
-    <div class="p-2 border-t border-border">
+    <!-- Theme toggle and Collapse toggle -->
+    <div class="p-2 border-t border-border space-y-1">
+      <!-- Theme toggle -->
+      <button
+        @click="toggleDark()"
+        :class="cn(
+          'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+          'text-muted-foreground hover:text-foreground hover:bg-accent',
+          collapsed && 'justify-center px-0'
+        )"
+        :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        <Moon v-if="isDark" class="w-5 h-5 shrink-0" />
+        <Sun v-else class="w-5 h-5 shrink-0" />
+        <span v-if="!collapsed">{{ isDark ? 'Light mode' : 'Dark mode' }}</span>
+      </button>
+
+      <!-- Collapse toggle -->
       <button
         @click="toggleCollapse"
         class="w-full flex items-center justify-center p-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
