@@ -33,3 +33,6 @@ export type { SelectOption } from './select.vue'
 // Toast (Sonner)
 export { default as Sonner } from './sonner.vue'
 export { toast } from 'vue-sonner'
+
+// Checkbox
+export { default as Checkbox } from './checkbox.vue'

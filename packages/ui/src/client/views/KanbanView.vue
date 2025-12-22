@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { Loader2, AlertCircle } from 'lucide-vue-next'
 import KanbanColumn from '@/components/KanbanColumn.vue'
 import { useBoard, type ProjectIssue } from '@/composables/useBoard'
+import { useIssues } from '@/composables/useIssues'
 
 const { issues, issuesByStatus, workflow, isLoading, error, refetch } = useBoard()
+const { move, isMoving } = useIssues()
 
-// Column order based on workflow
 const columns = computed(() => {
   if (!workflow.value?.statuses) {
     return ['Backlog', 'Todo', 'In Progress', 'Review', 'Done', 'Blocked']
@@ -14,12 +15,14 @@ const columns = computed(() => {
   return Object.keys(workflow.value.statuses)
 })
 
-// Selected issue for modal
-const selectedIssue = ref<ProjectIssue | null>(null)
-
 function handleIssueClick(issue: ProjectIssue) {
-  selectedIssue.value = issue
   console.log('Issue clicked:', issue.number)
+}
+
+function handleIssueMoved(issue: ProjectIssue, toStatus: string) {
+  if (issue.status !== toStatus) {
+    move({ number: issue.number, status: toStatus })
+  }
 }
 
 function getIssuesForStatus(status: string): ProjectIssue[] {
@@ -29,12 +32,10 @@ function getIssuesForStatus(status: string): ProjectIssue[] {
 
 <template>
   <div class="h-full flex flex-col">
-    <!-- Loading -->
     <div v-if="isLoading" class="flex-1 flex items-center justify-center">
       <Loader2 class="w-8 h-8 animate-spin text-muted-foreground" />
     </div>
 
-    <!-- Error -->
     <div v-else-if="error" class="flex-1 flex items-center justify-center">
       <div class="text-center">
         <AlertCircle class="w-8 h-8 text-destructive mx-auto mb-2" />
@@ -45,7 +46,6 @@ function getIssuesForStatus(status: string): ProjectIssue[] {
       </div>
     </div>
 
-    <!-- Board -->
     <div v-else class="flex-1 overflow-x-auto p-4">
       <div class="flex gap-4 h-full min-w-max">
         <KanbanColumn
@@ -54,6 +54,7 @@ function getIssuesForStatus(status: string): ProjectIssue[] {
           :status="status"
           :issues="getIssuesForStatus(status)"
           @issue-click="handleIssueClick"
+          @issue-moved="handleIssueMoved"
         />
       </div>
     </div>

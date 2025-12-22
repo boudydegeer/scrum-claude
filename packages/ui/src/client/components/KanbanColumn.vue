@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import draggable from 'vuedraggable'
 import IssueCard from './IssueCard.vue'
 import { cn } from '@/lib/utils'
 import type { ProjectIssue } from '@/composables/useBoard'
@@ -13,14 +14,16 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   issueClick: [issue: ProjectIssue]
+  issueMoved: [issue: ProjectIssue, toStatus: string]
+  issuesReordered: [issues: ProjectIssue[]]
 }>()
 
-// Total story points
+const isDragging = ref(false)
+
 const totalPoints = computed(() => {
   return props.issues.reduce((sum, issue) => sum + (issue.estimate || 0), 0)
 })
 
-// Status colors
 const statusColors: Record<string, { dot: string; text: string }> = {
   'Backlog': { dot: 'bg-gray-500', text: 'text-gray-400' },
   'Todo': { dot: 'bg-blue-500', text: 'text-blue-400' },
@@ -31,10 +34,35 @@ const statusColors: Record<string, { dot: string; text: string }> = {
 }
 
 const colors = computed(() => statusColors[props.status] || statusColors['Backlog'])
+
+function onDragStart() {
+  isDragging.value = true
+}
+
+function onDragEnd() {
+  isDragging.value = false
+}
+
+function onAdd(evt: any) {
+  const issueId = evt.item?.dataset?.issueId
+  if (issueId) {
+    const issue = props.issues.find(i => i.id === issueId)
+    if (issue) {
+      emit('issueMoved', issue, props.status)
+    }
+  }
+}
+
+function onChange() {
+  emit('issuesReordered', [...props.issues])
+}
 </script>
 
 <template>
-  <div class="flex flex-col w-72 min-w-72 bg-card/50 rounded-lg border border-border">
+  <div :class="cn(
+    'flex flex-col w-72 min-w-72 bg-card/50 rounded-lg border border-border transition-all',
+    isDragging && 'ring-2 ring-primary/50'
+  )">
     <!-- Header -->
     <div class="flex items-center justify-between p-3 border-b border-border">
       <div class="flex items-center gap-2">
@@ -49,20 +77,41 @@ const colors = computed(() => statusColors[props.status] || statusColors['Backlo
       </span>
     </div>
 
-    <!-- Issues -->
-    <div class="flex-1 p-2 space-y-2 overflow-y-auto max-h-[calc(100vh-220px)]">
-      <IssueCard
-        v-for="issue in issues"
-        :key="issue.id"
-        :issue="issue"
-        @click="emit('issueClick', issue)"
-      />
-      <div
-        v-if="issues.length === 0"
-        class="flex items-center justify-center h-20 text-sm text-muted-foreground border border-dashed border-border rounded-lg"
-      >
-        No issues
-      </div>
-    </div>
+    <!-- Draggable Issues -->
+    <draggable
+      :list="issues"
+      group="kanban"
+      item-key="id"
+      ghost-class="opacity-50"
+      drag-class="rotate-2 scale-105"
+      :animation="200"
+      class="flex-1 p-2 space-y-2 overflow-y-auto max-h-[calc(100vh-220px)] min-h-[80px]"
+      @start="onDragStart"
+      @end="onDragEnd"
+      @add="onAdd"
+      @change="onChange"
+    >
+      <template #item="{ element }">
+        <div :data-issue-id="element.id">
+          <IssueCard
+            :issue="element"
+            :dragging="isDragging"
+            @click="emit('issueClick', element)"
+          />
+        </div>
+      </template>
+
+      <template #footer>
+        <div
+          v-if="issues.length === 0"
+          :class="cn(
+            'flex items-center justify-center h-20 text-sm text-muted-foreground border-2 border-dashed rounded-lg',
+            isDragging ? 'border-primary/50 bg-primary/5' : 'border-border'
+          )"
+        >
+          {{ isDragging ? 'Drop here' : 'No issues' }}
+        </div>
+      </template>
+    </draggable>
   </div>
 </template>
