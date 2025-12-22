@@ -10,7 +10,42 @@
 Scrum-Claude is a Claude Code plugin that provides a complete Agile/Scrum framework where:
 - **AI Agents** execute development work (coding, testing, reviewing, deploying)
 - **You** supervise, approve critical decisions, and set direction
-- **GitHub Projects** serves as the single source of truth
+- **Flexible Backend** - choose GitHub Projects or local YAML files
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph User["User Layer"]
+        Human[You - Supervisor]
+        CC[Claude Code]
+    end
+
+    subgraph Commands["Commands"]
+        Setup["/agile:setup"]
+        Plan["/agile:sprint-planning"]
+        Exec["/agile:execute"]
+        Status["/agile:status"]
+    end
+
+    subgraph Agents["AI Agent Team"]
+        SM[Scrum Master]
+        TL[Tech Lead]
+        Dev[Developer]
+        QA[QA Tester]
+    end
+
+    subgraph Backend["Backend Layer"]
+        GH[GitHub Projects]
+        Local[Local YAML Files]
+    end
+
+    Human --> CC
+    CC --> Commands
+    Commands --> Agents
+    Agents --> GH
+    Agents --> Local
+```
 
 ### Philosophy: Human-On-The-Loop
 
@@ -51,9 +86,16 @@ claude plugins link .
 ### Setup
 
 ```bash
-# Configure GitHub Projects integration
+# Run the interactive setup wizard
 /agile:setup
 ```
+
+The setup wizard will guide you through:
+
+1. **Backend Selection** - Choose GitHub Projects or Local YAML files
+2. **Project Configuration** - Connect to GitHub or set up local directories
+3. **Workflow Customization** - Configure statuses, sprints, and quality gates
+4. **Advanced Options** - Estimation scales, blockers, and more
 
 ### Basic Usage
 
@@ -71,11 +113,40 @@ claude plugins link .
 /agile:retrospective
 ```
 
+## Backend Options
+
+Scrum-Claude supports two storage backends:
+
+| Feature | GitHub Projects | Local YAML |
+|---------|----------------|------------|
+| **Best For** | Teams, CI/CD integration | Solo devs, offline work |
+| **Storage** | GitHub API | `.scrum-claude/` directory |
+| **Requirements** | `gh` CLI authenticated | None |
+| **Real-time Sync** | Yes (MCP server) | File-based |
+| **Collaboration** | Native | Via Git |
+
+### GitHub Projects (Recommended for teams)
+
+Integrates directly with GitHub Projects for real-time synchronization:
+- Auto-detects projects from your repository
+- Syncs issues, statuses, and sprints
+- Works with existing GitHub workflows
+
+### Local YAML Files (Great for solo development)
+
+Stores all data in `.scrum-claude/` as human-readable YAML:
+- No external dependencies
+- Works offline
+- Full control over your data
+- Easy to version control
+
+See [Local Backend Guide](docs/LOCAL-BACKEND.md) for details.
+
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `/agile:setup` | Configure GitHub Projects integration |
+| `/agile:setup` | Interactive setup wizard (backend, project, workflow) |
 | `/agile:brainstorm` | Refine feature ideas into detailed designs |
 | `/agile:refinement` | Prepare backlog items for sprint |
 | `/agile:estimate` | Collaborative estimation session |
@@ -153,31 +224,47 @@ See `mcp-servers/github-project-watcher/README.md` for details.
 
 ## Configuration
 
-Scrum-Claude is configured via a `.scrum-claude.json` file in your project root. Run `/agile:setup` to generate this file interactively.
+Scrum-Claude uses a `.scrum-claude/` directory for all configuration and state:
+
+```
+.scrum-claude/
+├── config.yaml      # Project configuration
+├── state.yaml       # Runtime state (current sprint, ceremonies)
+├── issues/          # Local backend: issue files
+└── sprints/         # Local backend: sprint files
+```
+
+Run `/agile:setup` to generate this structure interactively.
 
 **Minimal configuration (v2.0):**
 
-```json
-{
-  "version": "2.0",
-  "github": {
-    "project": { "number": 1, "owner": "@me" }
-  }
-}
+```yaml
+# .scrum-claude/config.yaml
+version: "2.0"
+backend: github  # or "local"
+
+github:
+  project:
+    number: 1
+    owner: "@me"
 ```
 
 **Key configurable aspects:**
 
+- **Backend** - GitHub Projects or local YAML files
 - **Sprint settings** - Duration, naming conventions, velocity tracking
 - **Estimation scales** - Fibonacci, T-shirt sizes, or custom scales
 - **Quality gates** - Coverage thresholds, required checks, security scans
-- **MCP polling intervals** - GitHub sync frequency and real-time updates
+- **Workflow statuses** - Custom statuses and valid transitions
 
 For complete configuration options, see [docs/CONFIG.md](docs/CONFIG.md).
 
 ## Documentation
 
-- [Framework Architecture](docs/FRAMEWORK.md) - Complete architecture guide
+- [Architecture](docs/ARCHITECTURE.md) - System diagrams and data flows
+- [Local Backend Guide](docs/LOCAL-BACKEND.md) - Using YAML files instead of GitHub
+- [Configuration Reference](docs/CONFIG.md) - Complete configuration options
+- [Framework Design](docs/FRAMEWORK.md) - Complete framework architecture
 - [Workflows](workflows/README.md) - Detailed workflow documentation
 - [Skills](skills/) - Available skills reference
 
