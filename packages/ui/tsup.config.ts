@@ -1,13 +1,13 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/server/index.ts'],
+  entry: ['src/server/index.ts', 'src/server/server.ts'],
   outDir: 'dist/server',
   format: ['esm'],
   target: 'node18',
   clean: true,
   sourcemap: true,
-  dts: false,
+  dts: true,
   external: [
     'express',
     'ws',
@@ -15,6 +15,7 @@ export default defineConfig({
     'commander',
     'yaml',
     'glob',
+    'open',
     'vite'
   ],
 })

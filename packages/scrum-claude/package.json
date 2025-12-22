@@ -1,0 +1,41 @@
+{
+  "name": "scrum-claude",
+  "version": "0.1.0",
+  "description": "CLI for Scrum Claude - Agile project management for Claude Code",
+  "type": "module",
+  "bin": {
+    "scrum-claude": "./dist/cli.js"
+  },
+  "main": "./dist/cli.js",
+  "scripts": {
+    "build": "tsup src/cli.ts --format esm --dts --clean",
+    "dev": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@scrum-claude/ui": "workspace:*",
+    "commander": "^12.1.0",
+    "open": "^10.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "keywords": [
+    "scrum",
+    "agile",
+    "project-management",
+    "claude",
+    "cli"
+  ],
+  "license": "MIT"
+}

@@ -4,9 +4,18 @@
   "description": "Web UI for Scrum Claude - Local Jira-like interface for YAML-based project management",
   "type": "module",
   "bin": {
-    "scrum-claude": "./bin/cli.js"
+    "scrum-claude-ui": "./bin/cli.js"
   },
-  "main": "./dist/server/index.js",
+  "main": "./dist/server/server.js",
+  "exports": {
+    ".": {
+      "import": "./dist/server/server.js",
+      "types": "./dist/server/server.d.ts"
+    },
+    "./cli": {
+      "import": "./dist/server/index.js"
+    }
+  },
   "scripts": {
     "dev": "vite",
     "dev:server": "tsx watch src/server/index.ts",
