@@ -1,18 +1,61 @@
 <script setup lang="ts">
-import { LayoutDashboard } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { Loader2, AlertCircle } from 'lucide-vue-next'
+import KanbanColumn from '@/components/KanbanColumn.vue'
+import { useBoard, type ProjectIssue } from '@/composables/useBoard'
+
+const { issues, issuesByStatus, workflow, isLoading, error, refetch } = useBoard()
+
+// Column order based on workflow
+const columns = computed(() => {
+  if (!workflow.value?.statuses) {
+    return ['Backlog', 'Todo', 'In Progress', 'Review', 'Done', 'Blocked']
+  }
+  return Object.keys(workflow.value.statuses)
+})
+
+// Selected issue for modal
+const selectedIssue = ref<ProjectIssue | null>(null)
+
+function handleIssueClick(issue: ProjectIssue) {
+  selectedIssue.value = issue
+  console.log('Issue clicked:', issue.number)
+}
+
+function getIssuesForStatus(status: string): ProjectIssue[] {
+  return issuesByStatus.value[status] || []
+}
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center gap-3">
-      <LayoutDashboard class="h-6 w-6 text-muted-foreground" />
-      <h1 class="text-2xl font-bold">Kanban Board</h1>
+  <div class="h-full flex flex-col">
+    <!-- Loading -->
+    <div v-if="isLoading" class="flex-1 flex items-center justify-center">
+      <Loader2 class="w-8 h-8 animate-spin text-muted-foreground" />
     </div>
 
-    <div class="rounded-lg border bg-card p-8 text-center">
-      <p class="text-muted-foreground">
-        Kanban board with drag & drop will be implemented here.
-      </p>
+    <!-- Error -->
+    <div v-else-if="error" class="flex-1 flex items-center justify-center">
+      <div class="text-center">
+        <AlertCircle class="w-8 h-8 text-destructive mx-auto mb-2" />
+        <p class="text-muted-foreground">Failed to load board</p>
+        <button @click="refetch" class="mt-2 text-sm text-primary hover:underline">
+          Try again
+        </button>
+      </div>
+    </div>
+
+    <!-- Board -->
+    <div v-else class="flex-1 overflow-x-auto p-4">
+      <div class="flex gap-4 h-full min-w-max">
+        <KanbanColumn
+          v-for="status in columns"
+          :key="status"
+          :status="status"
+          :issues="getIssuesForStatus(status)"
+          @issue-click="handleIssueClick"
+        />
+      </div>
     </div>
   </div>
 </template>
