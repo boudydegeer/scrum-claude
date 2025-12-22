@@ -23,6 +23,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "@octokit/graphql": "^7.0.0",
+    "glob": "^10.3.0",
+    "yaml": "^2.3.0",
     "zod": "^3.22.0"
   },
   "devDependencies": {
