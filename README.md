@@ -14,37 +14,41 @@ Scrum-Claude is a Claude Code plugin that provides a complete Agile/Scrum framew
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    subgraph User["User Layer"]
-        Human[You - Supervisor]
-        CC[Claude Code]
-    end
-
-    subgraph Commands["Commands"]
-        Setup["/agile:setup"]
-        Plan["/agile:sprint-planning"]
-        Exec["/agile:execute"]
-        Status["/agile:status"]
-    end
-
-    subgraph Agents["AI Agent Team"]
-        SM[Scrum Master]
-        TL[Tech Lead]
-        Dev[Developer]
-        QA[QA Tester]
-    end
-
-    subgraph Backend["Backend Layer"]
-        GH[GitHub Projects]
-        Local[Local YAML Files]
-    end
-
-    Human --> CC
-    CC --> Commands
-    Commands --> Agents
-    Agents --> GH
-    Agents --> Local
+```
+┌─────────────────────────────────────────────────────────┐
+│                      User Layer                          │
+│                                                          │
+│    ┌──────────────────┐    ┌──────────────────┐         │
+│    │ You - Supervisor │───▶│   Claude Code    │         │
+│    └──────────────────┘    └────────┬─────────┘         │
+└─────────────────────────────────────┼───────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────┐
+│                       Commands                           │
+│                                                          │
+│  /agile:setup  /agile:sprint-planning  /agile:execute   │
+│                    /agile:status                         │
+└────────────────────────┬────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────┐
+│                    AI Agent Team                         │
+│                                                          │
+│  ┌────────────┐ ┌────────────┐ ┌────────────┐           │
+│  │   Scrum    │ │    Tech    │ │ Developer  │           │
+│  │   Master   │ │    Lead    │ │            │           │
+│  └────────────┘ └────────────┘ └────────────┘           │
+│                  ┌────────────┐                          │
+│                  │ QA Tester  │                          │
+│                  └────────────┘                          │
+└────────────────────────┬────────────────────────────────┘
+                         │
+          ┌──────────────┴──────────────┐
+          ▼                             ▼
+┌──────────────────────┐  ┌──────────────────────┐
+│   GitHub Projects    │  │   Local YAML Files   │
+└──────────────────────┘  └──────────────────────┘
 ```
 
 ### Philosophy: Human-On-The-Loop
