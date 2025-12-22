@@ -184,7 +184,7 @@ export function createWatcher(
   watcher.on('change', (filePath: string) => handleFileChange('change', filePath));
   watcher.on('unlink', (filePath: string) => handleFileChange('unlink', filePath));
 
-  watcher.on('error', (error: Error) => {
+  watcher.on('error', (error: unknown) => {
     console.error('File watcher error:', error);
   });
 

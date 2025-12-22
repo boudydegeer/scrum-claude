@@ -137,7 +137,7 @@ const priorityColor = (p: string) => {
       <div class="text-center">
         <AlertCircle class="w-8 h-8 text-destructive mx-auto mb-2" />
         <p class="text-muted-foreground">Failed to load backlog</p>
-        <button @click="refetch" class="mt-2 text-sm text-primary hover:underline">Try again</button>
+        <button @click="() => refetch()" class="mt-2 text-sm text-primary hover:underline">Try again</button>
       </div>
     </div>
 
