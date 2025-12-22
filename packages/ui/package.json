@@ -1,0 +1,79 @@
+{
+  "name": "@scrum-claude/ui",
+  "version": "0.1.0",
+  "description": "Web UI for Scrum Claude - Local Jira-like interface for YAML-based project management",
+  "type": "module",
+  "bin": {
+    "scrum-claude": "./bin/cli.js"
+  },
+  "main": "./dist/server/index.js",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "tsx watch src/server/index.ts",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "vite build",
+    "build:server": "tsup src/server/index.ts --format esm --dts --outDir dist/server",
+    "start": "node dist/server/index.js",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint src --ext .ts,.vue",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0",
+    "chokidar": "^4.0.3",
+    "open": "^10.1.0",
+    "commander": "^12.1.0",
+    "yaml": "^2.7.0",
+    "glob": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/ws": "^8.5.13",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vueuse/core": "^12.3.0",
+    "@tanstack/vue-query": "^5.64.1",
+    "autoprefixer": "^10.4.20",
+    "chart.js": "^4.4.7",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-vue-next": "^0.468.0",
+    "marked": "^15.0.4",
+    "postcss": "^8.4.49",
+    "radix-vue": "^1.9.11",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss": "^3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8",
+    "vue": "^3.5.13",
+    "vue-chartjs": "^5.3.2",
+    "vue-router": "^4.5.0",
+    "vue-tsc": "^2.2.0",
+    "vuedraggable": "^4.1.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "keywords": [
+    "scrum",
+    "agile",
+    "project-management",
+    "kanban",
+    "vue",
+    "cli"
+  ],
+  "license": "MIT"
+}
